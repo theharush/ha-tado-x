@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Callable
@@ -11,7 +12,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import TadoXApi, TadoXApiError, TadoXAuthError, TadoXRateLimitError
-from .const import DOMAIN, SCAN_INTERVAL_AUTO_ASSIST, SCAN_INTERVAL_FREE_TIER
+from .const import DOMAIN, MINIMAL_SLOW_REFRESH, SCAN_INTERVAL_AUTO_ASSIST, SCAN_INTERVAL_FREE_TIER
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -143,6 +144,7 @@ class TadoXDataUpdateCoordinator(DataUpdateCoordinator[TadoXData]):
         enable_air_comfort: bool = True,
         enable_running_times: bool = True,
         enable_flow_temp: bool = True,
+        minimal_polling: bool = False,
     ) -> None:
         """Initialize the coordinator."""
         # Determine scan interval based on subscription tier if not explicitly set
@@ -171,6 +173,11 @@ class TadoXDataUpdateCoordinator(DataUpdateCoordinator[TadoXData]):
         self.enable_air_comfort = enable_air_comfort
         self.enable_running_times = enable_running_times
         self.enable_flow_temp = enable_flow_temp
+        # harush: minimal polling caches the device list and home state between slow refreshes
+        self.minimal_polling = minimal_polling
+        self._cached_rooms_devices: dict[str, Any] | None = None
+        self._cached_home_state: dict[str, Any] | None = None
+        self._slow_fetched_at: float = 0.0
 
         _LOGGER.info(
             "Tado X coordinator initialized with %d second update interval (%s tier)",
@@ -191,7 +198,8 @@ class TadoXDataUpdateCoordinator(DataUpdateCoordinator[TadoXData]):
     def get_api_calls_per_update(self) -> int:
         """Calculate the number of API calls per update based on enabled features."""
         # Base calls: get_rooms, get_rooms_and_devices, get_home_state
-        calls = 3
+        # (minimal polling: get_rooms only; the other two once per MINIMAL_SLOW_REFRESH)
+        calls = 1 if self.minimal_polling else 3
         if self.enable_weather:
             calls += 1
         if self.enable_mobile_devices:
@@ -208,11 +216,24 @@ class TadoXDataUpdateCoordinator(DataUpdateCoordinator[TadoXData]):
             # Get rooms with current state (required)
             rooms_data = await self.api.get_rooms()
 
-            # Get rooms with devices (required)
-            rooms_devices_data = await self.api.get_rooms_and_devices()
-
-            # Get home presence state (required)
-            home_state = await self.api.get_home_state()
+            # Get rooms with devices and home presence state (required). With minimal polling they
+            # are refreshed once per MINIMAL_SLOW_REFRESH (devices: battery, firmware, offset;
+            # home: presence) and served from cache in between.
+            slow_due = (
+                not self.minimal_polling
+                or self._cached_rooms_devices is None
+                or self._cached_home_state is None
+                or time.monotonic() - self._slow_fetched_at >= MINIMAL_SLOW_REFRESH
+            )
+            if slow_due:
+                rooms_devices_data = await self.api.get_rooms_and_devices()
+                home_state = await self.api.get_home_state()
+                self._cached_rooms_devices = rooms_devices_data
+                self._cached_home_state = home_state
+                self._slow_fetched_at = time.monotonic()
+            else:
+                rooms_devices_data = self._cached_rooms_devices
+                home_state = self._cached_home_state
             presence = home_state.get("presence")
             presence_locked = home_state.get("presenceLocked", False)
 

@@ -49,7 +49,8 @@
           "enable_weather": "Abilita sensori meteo",
           "enable_mobile_devices": "Abilita tracciamento dispositivi mobili",
           "enable_air_comfort": "Abilita sensori comfort dell'aria",
-          "enable_running_times": "Abilita sensori tempo di riscaldamento"
+          "enable_running_times": "Abilita sensori tempo di riscaldamento",
+          "minimal_polling": "Minimal polling (rooms only)"
         },
         "data_description": {
           "has_auto_assist": "Abilita questa opzione se hai un abbonamento Auto-Assist. L'intervallo di aggiornamento verrà regolato automaticamente.",
@@ -57,7 +58,8 @@
           "enable_weather": "Abilita i sensori di temperatura esterna, intensità solare e stato meteo. Usa 1 chiamata API per aggiornamento.",
           "enable_mobile_devices": "Abilita i device tracker per i telefoni con geofencing. Usa 1 chiamata API per aggiornamento.",
           "enable_air_comfort": "Abilita i sensori di qualità e comfort dell'aria per stanza. Usa 1 chiamata API per aggiornamento.",
-          "enable_running_times": "Abilita i sensori del tempo di riscaldamento giornaliero per stanza. Usa 1 chiamata API per aggiornamento."
+          "enable_running_times": "Abilita i sensori del tempo di riscaldamento giornaliero per stanza. Usa 1 chiamata API per aggiornamento.",
+          "minimal_polling": "Fetch only the rooms endpoint (temperature, setpoint, heating power, window, manual control) on every update: 1 API call. Devices (battery, firmware, offset) and home presence are refreshed once a day."
         }
       }
     }

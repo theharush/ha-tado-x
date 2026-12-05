@@ -49,7 +49,8 @@
           "enable_weather": "Wettersensoren aktivieren",
           "enable_mobile_devices": "Tracking für mobile Geräte aktivieren",
           "enable_air_comfort": "Luftkomfortsensoren aktivieren",
-          "enable_running_times": "Heizzeit-Sensoren aktivieren"
+          "enable_running_times": "Heizzeit-Sensoren aktivieren",
+          "minimal_polling": "Minimal polling (rooms only)"
         },
         "data_description": {
           "has_auto_assist": "Aktivieren Sie diese Option, wenn Sie ein AI-Assist-Abonnement haben. Dadurch wird das Aktualisierungsintervall automatisch angepasst.",
@@ -57,7 +58,8 @@
           "enable_weather": "Aktiviert Sensoren für Außentemperatur, Sonnenintensität und Wetterbedingungen. Verwendet 1 API-Aufruf pro Aktualisierung.",
           "enable_mobile_devices": "Aktiviert Gerätetracker für Mobiltelefone mit Geofencing. Verwendet 1 API-Aufruf pro Aktualisierung.",
           "enable_air_comfort": "Aktiviert Sensoren für Luftfrische und Komfort pro Raum. Verwendet 1 API-Aufruf pro Aktualisierung.",
-          "enable_running_times": "Aktiviert den Heizzeit-Sensor für jeden Raum. Verwendet 1 API-Aufruf pro Aktualisierung."
+          "enable_running_times": "Aktiviert den Heizzeit-Sensor für jeden Raum. Verwendet 1 API-Aufruf pro Aktualisierung.",
+          "minimal_polling": "Fetch only the rooms endpoint (temperature, setpoint, heating power, window, manual control) on every update: 1 API call. Devices (battery, firmware, offset) and home presence are refreshed once a day."
         }
       }
     }
